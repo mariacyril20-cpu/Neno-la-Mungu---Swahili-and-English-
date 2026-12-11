@@ -126,37 +126,122 @@ const englishBooks=[
 
 
 async function readChapter(){
+
+async function readChapter(){
   const book = document.getElementById("book");
   const chapter = document.getElementById("chapter");
   const name = englishBooks[Number(book.value)];
   const output = document.getElementById("reading");
 
-  output.innerHTML = "<p>Loading Bible chapter...</p>";
+  output.innerHTML = "<p>Loading...</p>";
 
   try {
-    const reference = encodeURIComponent(name + " " + chapter.value);
-    const url = `https://bible-api.com/${reference}?translation=kjv&single_chapter_book_matching=indifferent`;
+    const ref = encodeURIComponent(name+" "+chapter.value);
+    const response = await fetch(
+      `https://bible-api.com/${ref}?translation=kjv`
+    );
 
-    const response = await fetch(url);
-
-    if (!response.ok) throw new Error("Bible not available");
+    if(!response.ok) throw new Error("Failed");
 
     const data = await response.json();
+    output.innerHTML = `
+      <h3>${data.reference}</h3>
+      <button id="showSaved">❤️ My Bookmarks</button>
+      <input id="verseSearch" placeholder="Search reference e.g. John 3:16">
+      <button id="searchBtn">Search</button>
+      <div id="searchResult"></div>
+      <div id="verses"></div>
+    `;
 
-    output.innerHTML = `<h3>${data.reference}</h3>`;
+    document.getElementById("showSaved").onclick=showBookmarks;
+    document.getElementById("searchBtn").onclick=searchReference;
 
-    data.verses.forEach(v => {
-      const p = document.createElement("p");
-      p.innerHTML = `<b>${v.verse}.</b> `;
-      p.appendChild(document.createTextNode(v.text));
-      output.appendChild(p);
+    const verses=document.getElementById("verses");
+
+    data.verses.forEach(v=>{
+      const p=document.createElement("p");
+      const strong=document.createElement("b");
+      strong.textContent=v.verse+". ";
+      const span=document.createElement("span");
+      span.textContent=v.text;
+
+      const save=document.createElement("button");
+      save.textContent="♡";
+      save.title="Save verse";
+      save.onclick=()=>saveVerse(
+        data.reference+":"+v.verse,
+        v.text
+      );
+
+      p.append(strong,span,save);
+      verses.appendChild(p);
     });
 
-  } catch (error) {
-    output.innerHTML =
-      "<p>Unable to load Bible. Please check your internet and try again.</p>";
+  }catch(e){
+    output.textContent="Unable to load. Check your internet.";
   }
 }
+
+function saveVerse(reference,text){
+  let saved=JSON.parse(localStorage.getItem("bibleBookmarks")||"[]");
+  if(saved.some(v=>v.reference===reference)){
+    alert("Already saved!");
+    return;
+  }
+  saved.push({reference,text});
+  localStorage.setItem("bibleBookmarks",JSON.stringify(saved));
+  alert("Verse saved ❤️");
+}
+
+function showBookmarks(){
+  const saved=JSON.parse(localStorage.getItem("bibleBookmarks")||"[]");
+  const output=document.getElementById("reading");
+
+  output.innerHTML="<h3>❤️ My Bookmarks</h3>";
+
+  if(!saved.length){
+    output.innerHTML+="<p>No saved verses yet.</p>";
+    return;
+  }
+
+  saved.forEach((v,i)=>{
+    const p=document.createElement("p");
+    p.textContent=v.reference+" — "+v.text;
+
+    const remove=document.createElement("button");
+    remove.textContent="Remove";
+    remove.onclick=()=>{
+      saved.splice(i,1);
+      localStorage.setItem("bibleBookmarks",JSON.stringify(saved));
+      showBookmarks();
+    };
+
+    p.appendChild(remove);
+    output.appendChild(p);
+  });
+}
+
+async function searchReference(){
+  const input=document.getElementById("verseSearch");
+  const result=document.getElementById("searchResult");
+  const query=input.value.trim();
+
+  if(!query)return;
+
+  result.textContent="Searching...";
+
+  try{
+    const response=await fetch(
+      "https://bible-api.com/"+encodeURIComponent(query)+"?translation=kjv"
+    );
+    if(!response.ok)throw new Error("Not found");
+    const data=await response.json();
+    result.textContent=data.reference+": "+data.text;
+  }catch(e){
+    result.textContent="Reference not found. Try John 3:16.";
+  }
+}
+
   
 
 function answer(correct){
