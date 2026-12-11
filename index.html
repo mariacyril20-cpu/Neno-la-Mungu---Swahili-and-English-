@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173c2d">
+<title>Neno la Mungu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f4ef;color:#24352c}
+header{background:#173c2d;color:white;padding:24px 18px;border-radius:0 0 25px 25px}
+header h1{margin:5px 0;color:#e7c77d}
+select,button{padding:12px;border-radius:9px;border:1px solid #ddd;font-size:15px}
+main{padding:17px;max-width:650px;margin:auto}
+.card{background:white;padding:17px;border-radius:15px;margin:13px 0;box-shadow:0 2px 8px #0000000c}
+h2{font-size:19px}
+button{background:#24563e;color:white;border:0;margin:4px 2px}
+button:active{opacity:.7}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;position:sticky;bottom:0;background:#fff;padding:10px}
+nav button{font-size:12px;padding:12px 3px}
+.gold{color:#b58b35}
+.hidden{display:none}
+#content{min-height:230px}
+</style>
+</head>
+<body>
+<header>
+<div id="welcome">KARIBU</div>
+<h1>📖 NENO LA MUNGU</h1>
+<p id="tagline">Lichunguze Neno, lijifunze, liishi.</p>
+<select id="language">
+<option value="sw">Kiswahili</option>
+<option value="en">English</option>
+</select>
+</header>
+
+<main>
+<div class="card">
+<h2 id="daily">🌅 Neno la Leo</h2>
+<p id="verse">Neno lako ni taa ya miguu yangu, na mwanga wa njia yangu.</p>
+<b class="gold">Zaburi 119:105</b>
+</div>
+
+<div id="content" class="card">
+<h2 id="homeTitle">Karibu katika Biblia</h2>
+<p id="homeText">Jifunze Neno la Mungu kila siku.</p>
+<button onclick="openPage('bible')">📖 Soma Biblia</button>
+<button onclick="openPage('lessons')">🎓 Masomo</button>
+<button onclick="openPage('prayer')">🙏 Maombi</button>
+<button onclick="openPage('quiz')">📝 Quiz</button>
+</div>
+</main>
+
+<nav>
+<button onclick="openPage('home')">🏠<br>Home</button>
+<button onclick="openPage('bible')">📖<br>Biblia</button>
+<button onclick="openPage('lessons')">🎓<br>Masomo</button>
+<button onclick="openPage('prayer')">🙏<br>Maombi</button>
+</nav>
+
+<script>
+const books = [
+"Mwanzo","Kutoka","Mambo ya Walawi","Hesabu","Kumbukumbu la Torati",
+"Yoshua","Waamuzi","Ruthu","1 Samweli","2 Samweli","1 Wafalme",
+"2 Wafalme","1 Mambo ya Nyakati","2 Mambo ya Nyakati","Ezra",
+"Nehemia","Esta","Ayubu","Zaburi","Mithali","Mhubiri","Wimbo Ulio Bora",
+"Isaya","Yeremia","Maombolezo","Ezekieli","Danieli","Hosea","Yoeli",
+"Amosi","Obadia","Yona","Mika","Nahumu","Habakuki","Sefania","Hagai",
+"Zekaria","Malaki","Mathayo","Marko","Luka","Yohana","Matendo",
+"Warumi","1 Wakorintho","2 Wakorintho","Wagalatia","Waefeso",
+"Wafilipi","Wakolosai","1 Wathesalonike","2 Wathesalonike",
+"1 Timotheo","2 Timotheo","Tito","Filemoni","Waebrania","Yakobo",
+"1 Petro","2 Petro","1 Yohana","2 Yohana","3 Yohana","Yuda","Ufunuo"
+];
+
+let lang="sw";
+
+function openPage(page){
+const c=document.getElementById("content");
+
+if(page==="home"){
+c.innerHTML=`<h2>Karibu katika Biblia</h2><p>Jifunze Neno la Mungu kila siku.</p>
+<button onclick="openPage('bible')">Soma Biblia</button>
+<button onclick="openPage('lessons')">Masomo</button>
+<button onclick="openPage('quiz')">Maswali</button>`;
+}
+
+if(page==="bible"){
+c.innerHTML=`<h2>${lang==="sw"?"Soma Biblia":"Read the Bible"}</h2>
+<select id="book">${books.map((b,i)=>`<option value="${i}">${lang==="sw"?b:englishBooks[i]}</option>`).join("")}</select>
+<select id="chapter">${Array.from({length:50},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("")}</select>
+<button onclick="readChapter()">Fungua</button>
+<div id="reading"><p>Chagua kitabu na sura ili kuendelea.</p></div>`;
+}
+
+if(page==="lessons"){
+c.innerHTML=`<h2>🎓 Bible School</h2>
+<h3>Somo la 1: Uumbaji</h3>
+<p>Mwanzo 1: Mungu ndiye Muumba wa mbingu na nchi.</p>
+<p>Jifunze kuhusu uumbaji, Adamu na Hawa, dhambi, Ibrahimu, Musa na Yesu Kristo.</p>
+<button onclick="openPage('quiz')">Fanya jaribio</button>`;
+}
+
+if(page==="prayer"){
+c.innerHTML=`<h2>🙏 Maombi</h2>
+<h3>Ombi la asubuhi</h3>
+<p>Baba yetu wa mbinguni, tunakushukuru kwa zawadi ya uzima. Tuongoze leo, utupe hekima na utusaidie kutembea katika njia zako. Amina.</p>
+<h3>Ombi la jioni</h3>
+<p>Bwana, asante kwa kutulinda siku hii. Utujalie amani na usingizi mwema. Amina.</p>`;
+}
+
+if(page==="quiz"){
+c.innerHTML=`<h2>📝 Maswali ya Biblia</h2>
+<p>Nani aliumba mbingu na nchi?</p>
+<button onclick="answer(false)">Adamu</button>
+<button onclick="answer(true)">Mungu</button>
+<button onclick="answer(false)">Musa</button>
+<div id="result"></div>`;
+}
+}
+
+const englishBooks=[
+"Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"
+];
+
+function readChapter(){
+let book=document.getElementById("book");
+let chapter=document.getElementById("chapter");
+let name=book.options[book.selectedIndex].text;
+document.getElementById("reading").innerHTML=
+`<h3>${name} ${chapter.value}</h3>
+<p>Kitabu na sura vimechaguliwa. Maandishi kamili ya Biblia yataongezwa tutakapounganisha chanzo cha tafsiri yenye ruhusa ya matumizi.</p>`;
+}
+
+function answer(correct){
+document.getElementById("result").innerHTML=correct?
+"<h3 style='color:green'>Hongera! Jibu sahihi. Mungu ndiye Muumba.</h3>":
+"<h3 style='color:red'>Jaribu tena. Soma Mwanzo 1:1.</h3>";
+}
+
+document.getElementById("language").onchange=function(){
+lang=this.value;
+document.getElementById("welcome").textContent=lang==="sw"?"KARIBU":"WELCOME";
+document.getElementById("tagline").textContent=lang==="sw"?"Lichunguze Neno, lijifunze, liishi.":"Study the Word, learn it, live it.";
+document.getElementById("daily").textContent=lang==="sw"?"🌅 Neno la Leo":"🌅 Verse of the Day";
+document.getElementById("verse").textContent=lang==="sw"?"Neno lako ni taa ya miguu yangu, na mwanga wa njia yangu.":"Your word is a lamp to my feet and a light to my path.";
+};
+
+openPage("home");
+</script>
+</body>
+</html>
